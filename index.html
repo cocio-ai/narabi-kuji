@@ -86,4 +86,334 @@
   @keyframes pulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(1.07);opacity:0}100%{opacity:0}}
   #tapArea .finger{width:74px;height:74px;border-radius:50%;background:var(--green-soft);
     display:flex;align-items:center;justify-content:center}
-  #tapArea .finger svg{width
+  #tapArea .finger svg{width:40px;height:40px}
+  #tapArea .msg{font-size:31px;font-weight:800;color:var(--ink);letter-spacing:.04em}
+  #tapArea .sub{font-size:14.5px;color:var(--sub)}
+  #result{display:none;flex-direction:column;align-items:center;gap:10px}
+  #result .label{font-size:17px;font-weight:700;color:var(--sub);letter-spacing:.22em}
+  #result .num{font-size:min(48vw,320px);font-weight:900;line-height:1.02;font-variant-numeric:tabular-nums}
+  #result .num.gold{color:var(--gold)}
+  #result .unit2{font-size:.32em;font-weight:800;margin-left:.06em}
+  #result .hazure{font-size:min(25vw,160px);font-weight:900;color:#525a61;line-height:1.25;letter-spacing:.06em}
+  .nextBtn{margin-top:34px;padding:19px 60px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
+    background:linear-gradient(180deg,#0d8a4b,#07703a);border:none;border-radius:999px;cursor:pointer;
+    box-shadow:0 10px 24px rgba(6,92,48,.30)}
+  .staffBar{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:24px;right:24px;
+    display:flex;justify-content:space-between}
+  .staffBar button{background:none;border:none;color:#aeb6ae;font-size:13px;font-weight:700;cursor:pointer;padding:10px}
+  @keyframes pop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
+  .pop{animation:pop .38s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes flick{0%,100%{opacity:1}50%{opacity:.3}}
+  .flick{animation:flick .12s infinite}
+
+  /* ---------- 結果一覧 ---------- */
+  #list{max-width:600px;margin:0 auto;width:100%}
+  #list h2{font-size:27px;font-weight:800;margin:10px 0 18px;text-align:center;letter-spacing:.06em}
+  .listSeg{display:flex;background:#e9ede9;border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+  .listSeg button{flex:1;padding:12px;font-size:15px;font-weight:700;border:none;background:transparent;
+    border-radius:11px;color:var(--sub);cursor:pointer;transition:all .15s}
+  .listSeg button.sel{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(20,40,28,.12)}
+  #listBody{flex:1;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:6px 0}
+  .row{display:flex;align-items:center;gap:16px;padding:13px 22px;border-bottom:1px solid var(--line);font-size:18px}
+  .row:last-child{border-bottom:none}
+  .row .rank{font-weight:800;font-size:21px;min-width:92px;font-variant-numeric:tabular-nums}
+  .row .rank.gold{color:var(--gold)}
+  .row .who{color:var(--sub);font-size:14.5px}
+  .row.hazureRow .rank{color:#525a61}
+</style>
+</head>
+<body>
+
+<!-- 設定画面（最初に表示） -->
+<section id="setup" class="screen active">
+  <div class="logo"><div class="mark">く</div><h1>ならびくじ</h1><div class="dot" id="capDot"></div></div>
+  <p class="lead">並んでいる方の購入順を、タッチで抽選します。まず設定してください。</p>
+
+  <div class="card field">
+    <label>並んでいる人数</label>
+    <div class="stepper">
+      <button type="button" data-step="-1" data-target="people">−</button>
+      <input id="people" type="number" inputmode="numeric" min="1" max="999" value="10">
+      <button type="button" data-step="1" data-target="people">＋</button>
+      <span class="unit">人</span>
+    </div>
+  </div>
+
+  <div class="card field">
+    <label>抽選の方式</label>
+    <div class="seg" id="modeSeg">
+      <button type="button" data-mode="all" class="sel">全員に順番<small>1番〜全員分を抽選</small></button>
+      <button type="button" data-mode="cap">上限あり<small>上限を超えた分は「はずれ」</small></button>
+    </div>
+    <p class="note">方式はこの設定画面だけの表示です。抽選中のお客様画面には出ません。</p>
+  </div>
+
+  <div class="card field" id="capField">
+    <label>購入できる人数（上限）</label>
+    <div class="stepper">
+      <button type="button" data-step="-1" data-target="cap">−</button>
+      <input id="cap" type="number" inputmode="numeric" min="1" max="999" value="15">
+      <button type="button" data-step="1" data-target="cap">＋</button>
+      <span class="unit">人</span>
+    </div>
+    <p class="note">人数が上限以下のときは、自動で全員に順番が付きます。</p>
+  </div>
+
+  <div class="card field">
+    <div class="toggleRow"><span>抽選の音</span><button type="button" class="switch on" id="soundSw" aria-label="音の切り替え"></button></div>
+  </div>
+
+  <button class="resume" id="resumeBtn" type="button">前回の抽選の続きから再開する</button>
+  <button class="primary" id="startBtn" type="button">抽選をはじめる</button>
+</section>
+
+<!-- 抽選画面 -->
+<section id="draw" class="screen">
+  <div class="remain" id="remain"></div>
+  <div id="tapArea">
+    <div class="finger"><svg viewBox="0 0 24 24" fill="none" stroke="#065c30" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v5"/><path d="M12.6 10.2a1.8 1.8 0 0 1 3.5.6v1"/><path d="M16.1 11a1.8 1.8 0 0 1 3.4.8c.3 3.4-.6 6.7-2.8 8.4-1.5 1.2-3.4 1.8-5.3 1.6-2.5-.3-4.3-1.7-5.6-4.1L3.9 14a1.9 1.9 0 0 1 3.1-2l2 2.4V8.2a1.8 1.8 0 0 1 3.6 0"/></svg></div>
+    <div class="msg">タッチしてください</div>
+    <div class="sub">購入順を抽選します</div>
+  </div>
+  <div id="result">
+    <div class="label" id="resultLabel">あなたの順番は</div>
+    <div id="resultMain"></div>
+    <button class="nextBtn" id="nextBtn" type="button">次の方へ</button>
+  </div>
+  <div class="staffBar">
+    <button type="button" id="undoBtn">1つ戻す</button>
+    <button type="button" id="quitBtn">設定に戻る</button>
+  </div>
+</section>
+
+<!-- 結果一覧 -->
+<section id="list" class="screen">
+  <h2>抽選結果</h2>
+  <div class="listSeg" id="listSeg">
+    <button type="button" data-view="order" class="sel">購入順</button>
+    <button type="button" data-view="drawn">引いた順</button>
+  </div>
+  <div id="listBody"></div>
+  <button class="primary" id="againBtn" type="button" style="margin-top:18px">設定に戻る</button>
+</section>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const LS_KEY = "narabi-kuji-state-v1";
+const LS_SET = "narabi-kuji-settings-v1";
+
+let settings = { people: 10, mode: "all", cap: 15, sound: true };
+let state = null;
+let drawing = false;
+let listView = "order";
+
+function saveSettings(){ try{ localStorage.setItem(LS_SET, JSON.stringify(settings)); }catch(e){} }
+function loadSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_SET));
+    if(s) settings = Object.assign(settings, s);
+  }catch(e){}
+}
+function saveState(){
+  try{
+    if(state) localStorage.setItem(LS_KEY, JSON.stringify(state));
+    else localStorage.removeItem(LS_KEY);
+  }catch(e){}
+}
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ return null; }
+}
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+}
+
+function renderSetup(){
+  $("people").value = settings.people;
+  $("cap").value = settings.cap;
+  document.querySelectorAll("#modeSeg button").forEach(b =>
+    b.classList.toggle("sel", b.dataset.mode === settings.mode));
+  $("capField").classList.toggle("on", settings.mode === "cap");
+  $("capDot").classList.toggle("on", settings.mode === "cap");
+  $("soundSw").classList.toggle("on", settings.sound);
+  const saved = loadState();
+  const resumable = saved && saved.drawn && saved.drawn.length < saved.people;
+  $("resumeBtn").style.display = resumable ? "block" : "none";
+}
+document.querySelectorAll(".stepper button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const input = $(btn.dataset.target);
+    const v = Math.max(1, Math.min(999, (parseInt(input.value,10)||1) + parseInt(btn.dataset.step,10)));
+    input.value = v;
+    settings[btn.dataset.target] = v;
+    saveSettings();
+  });
+});
+["people","cap"].forEach(id => {
+  $(id).addEventListener("change", () => {
+    const v = Math.max(1, Math.min(999, parseInt($(id).value,10)||1));
+    $(id).value = v; settings[id] = v; saveSettings();
+  });
+});
+document.querySelectorAll("#modeSeg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    settings.mode = btn.dataset.mode; saveSettings(); renderSetup();
+  });
+});
+$("soundSw").addEventListener("click", () => {
+  settings.sound = !settings.sound; saveSettings(); renderSetup();
+  if(settings.sound) beep(880, .08);
+});
+
+function buildPool(people, mode, cap){
+  const winners = (mode === "cap") ? Math.min(people, cap) : people;
+  const pool = [];
+  for(let i = 1; i <= winners; i++) pool.push(i);
+  for(let i = winners; i < people; i++) pool.push("hazure");
+  for(let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  return pool;
+}
+function startDraw(resume){
+  if(resume){
+    state = loadState();
+    if(!state) return;
+  }else{
+    const people = Math.max(1, parseInt($("people").value,10)||1);
+    const cap = Math.max(1, parseInt($("cap").value,10)||1);
+    settings.people = people; settings.cap = cap; saveSettings();
+    state = { people, mode: settings.mode, cap,
+              pool: buildPool(people, settings.mode, cap), drawn: [] };
+    saveState();
+  }
+  requestWakeLock();
+  show("draw");
+  renderDraw();
+}
+function renderDraw(){
+  const done = state.drawn.length;
+  $("remain").textContent = done < state.people
+    ? `${done + 1}人目 ／ 全${state.people}人` : "";
+  $("tapArea").style.display = "flex";
+  $("result").style.display = "none";
+}
+$("startBtn").addEventListener("click", () => {
+  const saved = loadState();
+  if(saved && saved.drawn.length > 0 && saved.drawn.length < saved.people){
+    if(!confirm("前回の抽選が途中です。新しく始めると前回の結果は消えます。よろしいですか？")) return;
+  }
+  startDraw(false);
+});
+$("resumeBtn").addEventListener("click", () => startDraw(true));
+
+let audioCtx = null;
+function beep(freq, dur){
+  if(!settings.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = "sine";
+    g.gain.setValueAtTime(.18, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+$("tapArea").addEventListener("click", () => {
+  if(drawing || !state || state.drawn.length >= state.people) return;
+  drawing = true;
+  const result = state.pool[state.drawn.length];
+  const main = $("resultMain");
+  $("tapArea").style.display = "none";
+  $("result").style.display = "flex";
+  $("nextBtn").style.visibility = "hidden";
+  $("resultLabel").textContent = "抽選中…";
+  const flick = setInterval(() => {
+    main.innerHTML = `<div class="num flick">${1 + Math.floor(Math.random() * state.people)}</div>`;
+  }, 70);
+  beep(660, .1);
+  setTimeout(() => {
+    clearInterval(flick);
+    state.drawn.push({ person: state.drawn.length + 1, result });
+    saveState();
+    if(result === "hazure"){
+      $("resultLabel").textContent = "結果は";
+      main.innerHTML = `<div class="hazure pop">はずれ</div>`;
+      beep(330, .25);
+    }else{
+      $("resultLabel").textContent = "あなたの順番は";
+      main.innerHTML = `<div class="num pop${result === 1 ? " gold" : ""}">${result}<span class="unit2">番</span></div>`;
+      beep(result === 1 ? 1320 : 990, .2);
+      if(result === 1) setTimeout(() => beep(1760, .3), 160);
+    }
+    $("remain").textContent = `${state.drawn.length}人目 ／ 全${state.people}人`;
+    $("nextBtn").textContent = state.drawn.length >= state.people ? "結果を見る" : "次の方へ";
+    $("nextBtn").style.visibility = "visible";
+    drawing = false;
+  }, 650);
+});
+$("nextBtn").addEventListener("click", () => {
+  if(state.drawn.length >= state.people){ renderList(); show("list"); }
+  else renderDraw();
+});
+$("undoBtn").addEventListener("click", () => {
+  if(drawing || !state || state.drawn.length === 0) return;
+  if(!confirm("直前の抽選を取り消しますか？")) return;
+  state.drawn.pop(); saveState(); renderDraw();
+});
+$("quitBtn").addEventListener("click", () => {
+  if(drawing) return;
+  if(state && state.drawn.length > 0 && state.drawn.length < state.people){
+    if(!confirm("抽選の途中です。設定画面に戻りますか？（結果は保存され、続きから再開できます）")) return;
+  }
+  renderSetup(); show("setup");
+});
+
+function renderList(){
+  document.querySelectorAll("#listSeg button").forEach(b =>
+    b.classList.toggle("sel", b.dataset.view === listView));
+  let rows;
+  if(listView === "order"){
+    rows = [...state.drawn].sort((a,b) => {
+      const av = a.result === "hazure" ? Infinity : a.result;
+      const bv = b.result === "hazure" ? Infinity : b.result;
+      return av - bv || a.person - b.person;
+    });
+  }else{
+    rows = state.drawn;
+  }
+  $("listBody").innerHTML = rows.map(d => {
+    if(d.result === "hazure"){
+      return `<div class="row hazureRow"><div class="rank">はずれ</div><div class="who">${d.person}人目に引いた方</div></div>`;
+    }
+    return `<div class="row"><div class="rank${d.result === 1 ? " gold" : ""}">${d.result}番</div><div class="who">${d.person}人目に引いた方</div></div>`;
+  }).join("");
+}
+document.querySelectorAll("#listSeg button").forEach(btn => {
+  btn.addEventListener("click", () => { listView = btn.dataset.view; renderList(); });
+});
+$("againBtn").addEventListener("click", () => {
+  state = null; saveState(); renderSetup(); show("setup");
+});
+
+let wakeLock = null;
+async function requestWakeLock(){
+  try{ if("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){}
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && state) requestWakeLock();
+});
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+loadSettings();
+renderSetup();
+show("setup");
+</script>
+</body>
+</html>
