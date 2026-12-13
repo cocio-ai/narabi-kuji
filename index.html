@@ -10,7 +10,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Yuji+Syuku&display=swap" rel="stylesheet">
 <style>
+  .round{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif}
   :root{
     --green:#0a7a42; --green-dark:#065c30; --green-soft:#e8f3ec;
     --ink:#14181a; --sub:#707880; --bg:#eef1ee; --card:#ffffff;
@@ -34,11 +38,11 @@
   /* ---------- 設定画面 ---------- */
   #setup{max-width:540px;margin:0 auto;width:100%;overflow-y:auto}
   .logo{display:flex;align-items:center;gap:14px;margin:16px 2px 6px}
-  .logo .mark{width:52px;height:52px;border-radius:15px;flex:none;
+  .logo .mark{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;width:52px;height:52px;border-radius:15px;flex:none;
     background:linear-gradient(145deg,#0d8a4b,#065c30);color:#fff;
     display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;
     box-shadow:0 6px 16px rgba(6,92,48,.28)}
-  .logo h1{font-size:31px;font-weight:800;letter-spacing:.05em}
+  .logo h1{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-size:40px;font-weight:400;letter-spacing:.06em;line-height:1.1}
   .logo .dot{display:none;width:9px;height:9px;border-radius:50%;background:var(--gold);align-self:flex-start;margin-top:8px}
   .logo .dot.on{display:block}
   .lead{color:var(--sub);font-size:14px;line-height:1.7;margin:0 2px 22px}
@@ -47,7 +51,7 @@
   .stepper{display:flex;align-items:center;gap:14px}
   .stepper button{width:56px;height:56px;flex:none;font-size:26px;font-weight:600;border:none;
     background:var(--green-soft);border-radius:50%;color:var(--green-dark);cursor:pointer}
-  .stepper input{flex:1;text-align:center;font-size:44px;font-weight:800;border:none;min-width:0;
+  .stepper input{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;flex:1;text-align:center;font-size:44px;font-weight:800;border:none;min-width:0;
     color:var(--ink);background:transparent;font-variant-numeric:tabular-nums;outline:none}
   .unit{font-size:15px;color:var(--sub);font-weight:700}
   .seg{display:flex;background:#e9ede9;border-radius:14px;padding:4px;gap:4px}
@@ -65,7 +69,7 @@
     background:#fff;transition:left .15s;box-shadow:0 1px 4px rgba(0,0,0,.22)}
   .switch.on{background:var(--green)}
   .switch.on::after{left:26px}
-  .primary{margin-top:auto;width:100%;padding:21px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
+  .primary{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;margin-top:auto;width:100%;padding:21px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
     background:linear-gradient(180deg,#0d8a4b,#07703a);border:none;border-radius:18px;cursor:pointer;
     box-shadow:0 10px 24px rgba(6,92,48,.30)}
   .resume{margin:4px 0 14px;width:100%;padding:16px;font-size:16px;font-weight:700;color:var(--green-dark);
@@ -87,15 +91,15 @@
   #tapArea .finger{width:74px;height:74px;border-radius:50%;background:var(--green-soft);
     display:flex;align-items:center;justify-content:center}
   #tapArea .finger svg{width:40px;height:40px}
-  #tapArea .msg{font-size:31px;font-weight:800;color:var(--ink);letter-spacing:.04em}
+  #tapArea .msg{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-size:31px;font-weight:800;color:var(--ink);letter-spacing:.04em}
   #tapArea .sub{font-size:14.5px;color:var(--sub)}
   #result{display:none;flex-direction:column;align-items:center;gap:10px}
   #result .label{font-size:17px;font-weight:700;color:var(--sub);letter-spacing:.22em}
-  #result .num{font-size:min(48vw,320px);font-weight:900;line-height:1.02;font-variant-numeric:tabular-nums}
+  #result .num{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-size:min(48vw,320px);font-weight:900;line-height:1.02;font-variant-numeric:tabular-nums}
   #result .num.gold{color:var(--gold)}
   #result .unit2{font-size:.32em;font-weight:800;margin-left:.06em}
-  #result .hazure{font-size:min(25vw,160px);font-weight:900;color:#525a61;line-height:1.25;letter-spacing:.06em}
-  .nextBtn{margin-top:34px;padding:19px 60px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
+  #result .hazure{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-size:min(25vw,160px);font-weight:900;color:#525a61;line-height:1.25;letter-spacing:.06em}
+  .nextBtn{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;margin-top:34px;padding:19px 60px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
     background:linear-gradient(180deg,#0d8a4b,#07703a);border:none;border-radius:999px;cursor:pointer;
     box-shadow:0 10px 24px rgba(6,92,48,.30)}
   .staffBar{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:24px;right:24px;
@@ -108,7 +112,7 @@
 
   /* ---------- 結果一覧 ---------- */
   #list{max-width:600px;margin:0 auto;width:100%}
-  #list h2{font-size:27px;font-weight:800;margin:10px 0 18px;text-align:center;letter-spacing:.06em}
+  #list h2{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-size:27px;font-weight:800;margin:10px 0 18px;text-align:center;letter-spacing:.06em}
   .listSeg{display:flex;background:#e9ede9;border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
   .listSeg button{flex:1;padding:12px;font-size:15px;font-weight:700;border:none;background:transparent;
     border-radius:11px;color:var(--sub);cursor:pointer;transition:all .15s}
