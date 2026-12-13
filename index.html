@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#0a7a42">
+<meta name="theme-color" content="#b91c2e">
 <title>ならびくじ</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -16,10 +16,10 @@
 <style>
   .round{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN",sans-serif}
   :root{
-    --green:#0a7a42; --green-dark:#065c30; --green-soft:#e8f3ec;
-    --ink:#14181a; --sub:#707880; --bg:#eef1ee; --card:#ffffff;
-    --line:#e6eae6; --gold:#b8860b; --gold-soft:#fdf3d7;
-    --shadow:0 1px 2px rgba(20,40,28,.05),0 8px 24px rgba(20,40,28,.06);
+    --green:#c8102e; --green-dark:#8f0f22; --green-soft:#fdecec;
+    --ink:#1c1714; --sub:#7d7268; --bg:#faf4ee; --card:#ffffff;
+    --line:#efe3d8; --gold:#b8860b; --gold-soft:#fdf3d7;
+    --shadow:0 1px 2px rgba(80,30,20,.05),0 8px 24px rgba(80,30,20,.07);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
@@ -39,9 +39,9 @@
   #setup{max-width:540px;margin:0 auto;width:100%;overflow-y:auto}
   .logo{display:flex;align-items:center;gap:14px;margin:16px 2px 6px}
   .logo .mark{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;width:52px;height:52px;border-radius:15px;flex:none;
-    background:linear-gradient(145deg,#0d8a4b,#065c30);color:#fff;
+    background:linear-gradient(145deg,#d61f3c,#8f0f22);color:#fff;
     display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;
-    box-shadow:0 6px 16px rgba(6,92,48,.28)}
+    box-shadow:0 6px 16px rgba(143,15,34,.30)}
   .logo h1{font-family:"Yuji Syuku","Hiragino Mincho ProN",serif;font-size:40px;font-weight:400;letter-spacing:.06em;line-height:1.1}
   .logo .dot{display:none;width:9px;height:9px;border-radius:50%;background:var(--gold);align-self:flex-start;margin-top:8px}
   .logo .dot.on{display:block}
@@ -54,24 +54,24 @@
   .stepper input{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;flex:1;text-align:center;font-size:44px;font-weight:800;border:none;min-width:0;
     color:var(--ink);background:transparent;font-variant-numeric:tabular-nums;outline:none}
   .unit{font-size:15px;color:var(--sub);font-weight:700}
-  .seg{display:flex;background:#e9ede9;border-radius:14px;padding:4px;gap:4px}
+  .seg{display:flex;background:#f3e7dc;border-radius:14px;padding:4px;gap:4px}
   .seg button{flex:1;padding:13px 6px;font-size:16px;font-weight:700;border:none;background:transparent;
     border-radius:11px;color:var(--sub);cursor:pointer;line-height:1.35;transition:all .15s}
   .seg button small{display:block;font-size:11.5px;font-weight:500;margin-top:2px;opacity:.85}
-  .seg button.sel{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(20,40,28,.12)}
+  .seg button.sel{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(80,30,20,.14)}
   #capField{display:none}
   #capField.on{display:block}
   .note{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.65}
   .toggleRow{display:flex;align-items:center;justify-content:space-between}
   .toggleRow span{font-size:16px;font-weight:700}
-  .switch{width:56px;height:32px;border-radius:16px;background:#d4dad4;border:none;position:relative;cursor:pointer;flex:none;transition:background .15s}
+  .switch{width:56px;height:32px;border-radius:16px;background:#ddd2c6;border:none;position:relative;cursor:pointer;flex:none;transition:background .15s}
   .switch::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;
     background:#fff;transition:left .15s;box-shadow:0 1px 4px rgba(0,0,0,.22)}
   .switch.on{background:var(--green)}
   .switch.on::after{left:26px}
   .primary{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;margin-top:auto;width:100%;padding:21px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
-    background:linear-gradient(180deg,#0d8a4b,#07703a);border:none;border-radius:18px;cursor:pointer;
-    box-shadow:0 10px 24px rgba(6,92,48,.30)}
+    background:linear-gradient(180deg,#d61f3c,#b0102a);border:none;border-radius:18px;cursor:pointer;
+    box-shadow:0 10px 24px rgba(143,15,34,.32)}
   .resume{margin:4px 0 14px;width:100%;padding:16px;font-size:16px;font-weight:700;color:var(--green-dark);
     background:#fff;border:1.5px solid var(--green);border-radius:16px;cursor:pointer;display:none}
 
@@ -82,10 +82,10 @@
     background:#fff;color:var(--sub);font-size:14px;font-weight:700;padding:8px 18px;border-radius:999px;
     box-shadow:var(--shadow);font-variant-numeric:tabular-nums;white-space:nowrap}
   #tapArea{width:min(86vw,500px);aspect-ratio:1;border-radius:50%;cursor:pointer;position:relative;
-    background:#fff;box-shadow:0 2px 6px rgba(20,40,28,.06),0 24px 60px rgba(20,40,28,.12);
+    background:#fff;box-shadow:0 2px 6px rgba(80,30,20,.07),0 24px 60px rgba(80,30,20,.14);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
   #tapArea::before{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid var(--green-soft)}
-  #tapArea::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(10,122,66,.35);
+  #tapArea::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(200,16,46,.35);
     animation:pulse 2.2s ease-out infinite}
   @keyframes pulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(1.07);opacity:0}100%{opacity:0}}
   #tapArea .finger{width:74px;height:74px;border-radius:50%;background:var(--green-soft);
@@ -100,11 +100,11 @@
   #result .unit2{font-size:.32em;font-weight:800;margin-left:.06em}
   #result .hazure{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-size:min(25vw,160px);font-weight:900;color:#525a61;line-height:1.25;letter-spacing:.06em}
   .nextBtn{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;margin-top:34px;padding:19px 60px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
-    background:linear-gradient(180deg,#0d8a4b,#07703a);border:none;border-radius:999px;cursor:pointer;
-    box-shadow:0 10px 24px rgba(6,92,48,.30)}
+    background:linear-gradient(180deg,#d61f3c,#b0102a);border:none;border-radius:999px;cursor:pointer;
+    box-shadow:0 10px 24px rgba(143,15,34,.32)}
   .staffBar{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:24px;right:24px;
     display:flex;justify-content:space-between}
-  .staffBar button{background:none;border:none;color:#aeb6ae;font-size:13px;font-weight:700;cursor:pointer;padding:10px}
+  .staffBar button{background:none;border:none;color:#c4b8ab;font-size:13px;font-weight:700;cursor:pointer;padding:10px}
   @keyframes pop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.07)}100%{transform:scale(1);opacity:1}}
   .pop{animation:pop .38s cubic-bezier(.2,1.4,.4,1)}
   @keyframes flick{0%,100%{opacity:1}50%{opacity:.3}}
@@ -113,10 +113,10 @@
   /* ---------- 結果一覧 ---------- */
   #list{max-width:600px;margin:0 auto;width:100%}
   #list h2{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;font-size:27px;font-weight:800;margin:10px 0 18px;text-align:center;letter-spacing:.06em}
-  .listSeg{display:flex;background:#e9ede9;border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+  .listSeg{display:flex;background:#f3e7dc;border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
   .listSeg button{flex:1;padding:12px;font-size:15px;font-weight:700;border:none;background:transparent;
     border-radius:11px;color:var(--sub);cursor:pointer;transition:all .15s}
-  .listSeg button.sel{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(20,40,28,.12)}
+  .listSeg button.sel{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(80,30,20,.14)}
   #listBody{flex:1;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:6px 0}
   .row{display:flex;align-items:center;gap:16px;padding:13px 22px;border-bottom:1px solid var(--line);font-size:18px}
   .row:last-child{border-bottom:none}
@@ -175,7 +175,7 @@
 <section id="draw" class="screen">
   <div class="remain" id="remain"></div>
   <div id="tapArea">
-    <div class="finger"><svg viewBox="0 0 24 24" fill="none" stroke="#065c30" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v5"/><path d="M12.6 10.2a1.8 1.8 0 0 1 3.5.6v1"/><path d="M16.1 11a1.8 1.8 0 0 1 3.4.8c.3 3.4-.6 6.7-2.8 8.4-1.5 1.2-3.4 1.8-5.3 1.6-2.5-.3-4.3-1.7-5.6-4.1L3.9 14a1.9 1.9 0 0 1 3.1-2l2 2.4V8.2a1.8 1.8 0 0 1 3.6 0"/></svg></div>
+    <div class="finger"><svg viewBox="0 0 24 24" fill="none" stroke="#8f0f22" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v5"/><path d="M12.6 10.2a1.8 1.8 0 0 1 3.5.6v1"/><path d="M16.1 11a1.8 1.8 0 0 1 3.4.8c.3 3.4-.6 6.7-2.8 8.4-1.5 1.2-3.4 1.8-5.3 1.6-2.5-.3-4.3-1.7-5.6-4.1L3.9 14a1.9 1.9 0 0 1 3.1-2l2 2.4V8.2a1.8 1.8 0 0 1 3.6 0"/></svg></div>
     <div class="msg">タッチしてください</div>
     <div class="sub">購入順を抽選します</div>
   </div>
