@@ -12,401 +12,78 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root{
-    --green:#0a7a42; --green-dark:#075c31; --ink:#1a1a1a; --sub:#6b7280;
-    --bg:#ffffff; --panel:#f4f6f4; --line:#e2e8e2; --gold:#c9930a; --gold-bg:#fff7e0;
+    --green:#0a7a42; --green-dark:#065c30; --green-soft:#e8f3ec;
+    --ink:#14181a; --sub:#707880; --bg:#eef1ee; --card:#ffffff;
+    --line:#e6eae6; --gold:#b8860b; --gold-soft:#fdf3d7;
+    --shadow:0 1px 2px rgba(20,40,28,.05),0 8px 24px rgba(20,40,28,.06);
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
-    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    font-family:-apple-system,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
     background:var(--bg); color:var(--ink);
-    user-select:none; -webkit-user-select:none; touch-action:manipulation;
-    overflow:hidden;
+    user-select:none; -webkit-user-select:none; touch-action:manipulation; overflow:hidden;
+    -webkit-font-smoothing:antialiased;
   }
-  .screen{display:none;height:100dvh;flex-direction:column;padding:24px}
-  .screen.active{display:flex}
+  .screen{display:none;height:100dvh;flex-direction:column;padding:28px 24px calc(24px + env(safe-area-inset-bottom))}
+  .screen.active{display:flex;animation:fadeIn .25s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  button{font-family:inherit}
+  button:active{transform:scale(.985)}
 
   /* ---------- 設定画面 ---------- */
-  #setup{max-width:560px;margin:0 auto;width:100%;overflow-y:auto}
-  .logo{display:flex;align-items:center;gap:12px;margin:12px 0 4px}
-  .logo .mark{width:44px;height:44px;border-radius:12px;background:var(--green);color:#fff;
-    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800}
-  .logo h1{font-size:32px;font-weight:800;letter-spacing:.04em}
-  .logo .dot{display:none;width:10px;height:10px;border-radius:50%;background:var(--gold);margin-left:2px}
+  #setup{max-width:540px;margin:0 auto;width:100%;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:14px;margin:16px 2px 6px}
+  .logo .mark{width:52px;height:52px;border-radius:15px;flex:none;
+    background:linear-gradient(145deg,#0d8a4b,#065c30);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;
+    box-shadow:0 6px 16px rgba(6,92,48,.28)}
+  .logo h1{font-size:31px;font-weight:800;letter-spacing:.05em}
+  .logo .dot{display:none;width:9px;height:9px;border-radius:50%;background:var(--gold);align-self:flex-start;margin-top:8px}
   .logo .dot.on{display:block}
-  .lead{color:var(--sub);font-size:14px;margin-bottom:24px}
-  .field{margin-bottom:22px}
-  .field label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
-  .stepper{display:flex;align-items:stretch;gap:10px}
-  .stepper button{width:64px;height:64px;font-size:30px;font-weight:700;border:2px solid var(--line);
-    background:var(--panel);border-radius:14px;color:var(--ink);cursor:pointer}
-  .stepper button:active{background:#e7ede7}
-  .stepper input{flex:1;text-align:center;font-size:34px;font-weight:800;border:2px solid var(--line);
-    border-radius:14px;padding:8px;min-width:0;color:var(--ink);background:#fff}
-  .unit{align-self:center;font-size:16px;color:var(--sub);font-weight:700}
-  .seg{display:flex;gap:10px}
-  .seg button{flex:1;padding:16px 8px;font-size:16px;font-weight:700;border:2px solid var(--line);
-    background:#fff;border-radius:14px;color:var(--sub);cursor:pointer;line-height:1.4}
-  .seg button small{display:block;font-size:12px;font-weight:400;margin-top:2px}
-  .seg button.sel{border-color:var(--green);color:var(--green-dark);background:#eaf5ee}
+  .lead{color:var(--sub);font-size:14px;line-height:1.7;margin:0 2px 22px}
+  .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-bottom:16px}
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.08em;margin-bottom:14px}
+  .stepper{display:flex;align-items:center;gap:14px}
+  .stepper button{width:56px;height:56px;flex:none;font-size:26px;font-weight:600;border:none;
+    background:var(--green-soft);border-radius:50%;color:var(--green-dark);cursor:pointer}
+  .stepper input{flex:1;text-align:center;font-size:44px;font-weight:800;border:none;min-width:0;
+    color:var(--ink);background:transparent;font-variant-numeric:tabular-nums;outline:none}
+  .unit{font-size:15px;color:var(--sub);font-weight:700}
+  .seg{display:flex;background:#e9ede9;border-radius:14px;padding:4px;gap:4px}
+  .seg button{flex:1;padding:13px 6px;font-size:16px;font-weight:700;border:none;background:transparent;
+    border-radius:11px;color:var(--sub);cursor:pointer;line-height:1.35;transition:all .15s}
+  .seg button small{display:block;font-size:11.5px;font-weight:500;margin-top:2px;opacity:.85}
+  .seg button.sel{background:#fff;color:var(--green-dark);box-shadow:0 2px 8px rgba(20,40,28,.12)}
   #capField{display:none}
   #capField.on{display:block}
-  .note{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
-  .toggleRow{display:flex;align-items:center;justify-content:space-between;
-    padding:16px;border:2px solid var(--line);border-radius:14px}
+  .note{font-size:12px;color:var(--sub);margin-top:12px;line-height:1.65}
+  .toggleRow{display:flex;align-items:center;justify-content:space-between}
   .toggleRow span{font-size:16px;font-weight:700}
-  .switch{width:60px;height:34px;border-radius:17px;background:#d1d5db;border:none;position:relative;cursor:pointer;flex:none}
-  .switch::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;
-    background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch{width:56px;height:32px;border-radius:16px;background:#d4dad4;border:none;position:relative;cursor:pointer;flex:none;transition:background .15s}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;
+    background:#fff;transition:left .15s;box-shadow:0 1px 4px rgba(0,0,0,.22)}
   .switch.on{background:var(--green)}
-  .switch.on::after{left:29px}
-  .primary{margin-top:auto;width:100%;padding:22px;font-size:22px;font-weight:800;color:#fff;
-    background:var(--green);border:none;border-radius:16px;cursor:pointer;letter-spacing:.06em}
-  .primary:active{background:var(--green-dark)}
-  .resume{margin-top:14px;width:100%;padding:16px;font-size:16px;font-weight:700;color:var(--green-dark);
-    background:#eaf5ee;border:2px solid var(--green);border-radius:16px;cursor:pointer;display:none}
+  .switch.on::after{left:26px}
+  .primary{margin-top:auto;width:100%;padding:21px;font-size:20px;font-weight:800;color:#fff;letter-spacing:.08em;
+    background:linear-gradient(180deg,#0d8a4b,#07703a);border:none;border-radius:18px;cursor:pointer;
+    box-shadow:0 10px 24px rgba(6,92,48,.30)}
+  .resume{margin:4px 0 14px;width:100%;padding:16px;font-size:16px;font-weight:700;color:var(--green-dark);
+    background:#fff;border:1.5px solid var(--green);border-radius:16px;cursor:pointer;display:none}
 
   /* ---------- 抽選画面 ---------- */
-  #draw{align-items:center;justify-content:center;text-align:center;position:relative}
-  .remain{position:absolute;top:24px;left:0;right:0;color:var(--sub);font-size:16px;font-weight:700}
-  #tapArea{width:min(88vw,520px);aspect-ratio:1;border-radius:50%;border:4px dashed #b9d6c2;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;background:#fbfdfb}
-  #tapArea:active{background:#eef6f0}
-  #tapArea .finger{font-size:64px;line-height:1}
-  #tapArea .msg{font-size:30px;font-weight:800;color:var(--green-dark)}
-  #tapArea .sub{font-size:15px;color:var(--sub)}
-  #result{display:none;flex-direction:column;align-items:center;gap:8px}
-  #result .label{font-size:22px;font-weight:700;color:var(--sub)}
-  #result .num{font-size:min(46vw,300px);font-weight:900;line-height:1.05;letter-spacing:.01em}
-  #result .num.gold{color:var(--gold)}
-  #result .unit2{font-size:30px;font-weight:800}
-  #result .hazure{font-size:min(24vw,150px);font-weight:900;color:#4b5563;line-height:1.2}
-  .nextBtn{margin-top:28px;padding:20px 56px;font-size:22px;font-weight:800;color:#fff;
-    background:var(--green);border:none;border-radius:999px;cursor:pointer}
-  .nextBtn:active{background:var(--green-dark)}
-  .staffBar{position:absolute;bottom:20px;left:24px;right:24px;display:flex;justify-content:space-between}
-  .staffBar button{background:none;border:none;color:#b6bec6;font-size:13px;font-weight:700;cursor:pointer;padding:8px}
-  @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-  .pop{animation:pop .35s ease-out}
-  @keyframes flick{0%,100%{opacity:1}50%{opacity:.35}}
-  .flick{animation:flick .12s infinite}
-
-  /* ---------- 結果一覧 ---------- */
-  #list{max-width:640px;margin:0 auto;width:100%}
-  #list h2{font-size:28px;font-weight:800;margin:8px 0 16px;text-align:center}
-  .listSeg{display:flex;gap:10px;margin-bottom:16px}
-  .listSeg button{flex:1;padding:12px;font-size:15px;font-weight:700;border:2px solid var(--line);
-    background:#fff;border-radius:12px;color:var(--sub);cursor:pointer}
-  .listSeg button.sel{border-color:var(--green);color:var(--green-dark);background:#eaf5ee}
-  #listBody{flex:1;overflow-y:auto;border:2px solid var(--line);border-radius:16px;padding:8px 0}
-  .row{display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line);font-size:19px}
-  .row:last-child{border-bottom:none}
-  .row .rank{font-weight:900;font-size:24px;min-width:86px}
-  .row .rank.gold{color:var(--gold)}
-  .row .who{color:var(--sub);font-size:15px}
-  .row.hazureRow .rank{color:#4b5563}
-</style>
-</head>
-<body>
-
-<!-- 設定画面（最初に表示） -->
-<section id="setup" class="screen active">
-  <div class="logo"><div class="mark">く</div><h1>ならびくじ</h1><div class="dot" id="capDot"></div></div>
-  <p class="lead">並んでいる方の購入順を、タッチで抽選します。まず設定してください。</p>
-
-  <div class="field">
-    <label>並んでいる人数</label>
-    <div class="stepper">
-      <button type="button" data-step="-1" data-target="people">−</button>
-      <input id="people" type="number" inputmode="numeric" min="1" max="999" value="10">
-      <button type="button" data-step="1" data-target="people">＋</button>
-      <span class="unit">人</span>
-    </div>
-  </div>
-
-  <div class="field">
-    <label>抽選の方式</label>
-    <div class="seg" id="modeSeg">
-      <button type="button" data-mode="all" class="sel">全員に順番<small>1番〜全員分を抽選</small></button>
-      <button type="button" data-mode="cap">上限あり<small>上限を超えた分は「はずれ」</small></button>
-    </div>
-    <p class="note">方式はこの設定画面だけの表示です。抽選中のお客様画面には出ません。</p>
-  </div>
-
-  <div class="field" id="capField">
-    <label>購入できる人数（上限）</label>
-    <div class="stepper">
-      <button type="button" data-step="-1" data-target="cap">−</button>
-      <input id="cap" type="number" inputmode="numeric" min="1" max="999" value="15">
-      <button type="button" data-step="1" data-target="cap">＋</button>
-      <span class="unit">人</span>
-    </div>
-    <p class="note">人数が上限以下のときは、自動で全員に順番が付きます。</p>
-  </div>
-
-  <div class="field">
-    <div class="toggleRow"><span>抽選の音</span><button type="button" class="switch on" id="soundSw" aria-label="音の切り替え"></button></div>
-  </div>
-
-  <button class="resume" id="resumeBtn" type="button">前回の抽選の続きから再開する</button>
-  <button class="primary" id="startBtn" type="button">抽選をはじめる</button>
-</section>
-
-<!-- 抽選画面 -->
-<section id="draw" class="screen">
-  <div class="remain" id="remain"></div>
-  <div id="tapArea">
-    <div class="finger">👆</div>
-    <div class="msg">タッチしてください</div>
-    <div class="sub">購入順を抽選します</div>
-  </div>
-  <div id="result">
-    <div class="label" id="resultLabel">あなたの順番は</div>
-    <div id="resultMain"></div>
-    <button class="nextBtn" id="nextBtn" type="button">次の方へ</button>
-  </div>
-  <div class="staffBar">
-    <button type="button" id="undoBtn">1つ戻す</button>
-    <button type="button" id="quitBtn">設定に戻る</button>
-  </div>
-</section>
-
-<!-- 結果一覧 -->
-<section id="list" class="screen">
-  <h2>抽選結果</h2>
-  <div class="listSeg" id="listSeg">
-    <button type="button" data-view="order" class="sel">購入順</button>
-    <button type="button" data-view="drawn">引いた順</button>
-  </div>
-  <div id="listBody"></div>
-  <button class="primary" id="againBtn" type="button" style="margin-top:18px">設定に戻る</button>
-</section>
-
-<script>
-"use strict";
-const $ = id => document.getElementById(id);
-const LS_KEY = "narabi-kuji-state-v1";
-const LS_SET = "narabi-kuji-settings-v1";
-
-let settings = { people: 10, mode: "all", cap: 15, sound: true };
-let state = null; // {people, mode, cap, pool:[], drawn:[{person, result}]} result: number | "hazure"
-let drawing = false;
-let listView = "order";
-
-/* ---------- 保存・復元 ---------- */
-function saveSettings(){ try{ localStorage.setItem(LS_SET, JSON.stringify(settings)); }catch(e){} }
-function loadSettings(){
-  try{
-    const s = JSON.parse(localStorage.getItem(LS_SET));
-    if(s) settings = Object.assign(settings, s);
-  }catch(e){}
-}
-function saveState(){
-  try{
-    if(state) localStorage.setItem(LS_KEY, JSON.stringify(state));
-    else localStorage.removeItem(LS_KEY);
-  }catch(e){}
-}
-function loadState(){
-  try{ return JSON.parse(localStorage.getItem(LS_KEY)); }catch(e){ return null; }
-}
-
-/* ---------- 画面切替 ---------- */
-function show(id){
-  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
-}
-
-/* ---------- 設定画面 ---------- */
-function renderSetup(){
-  $("people").value = settings.people;
-  $("cap").value = settings.cap;
-  document.querySelectorAll("#modeSeg button").forEach(b =>
-    b.classList.toggle("sel", b.dataset.mode === settings.mode));
-  $("capField").classList.toggle("on", settings.mode === "cap");
-  $("capDot").classList.toggle("on", settings.mode === "cap");
-  $("soundSw").classList.toggle("on", settings.sound);
-  const saved = loadState();
-  const resumable = saved && saved.drawn && saved.drawn.length < saved.people;
-  $("resumeBtn").style.display = resumable ? "block" : "none";
-}
-document.querySelectorAll(".stepper button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const input = $(btn.dataset.target);
-    const v = Math.max(1, Math.min(999, (parseInt(input.value,10)||1) + parseInt(btn.dataset.step,10)));
-    input.value = v;
-    settings[btn.dataset.target] = v;
-    saveSettings();
-  });
-});
-["people","cap"].forEach(id => {
-  $(id).addEventListener("change", () => {
-    const v = Math.max(1, Math.min(999, parseInt($(id).value,10)||1));
-    $(id).value = v; settings[id] = v; saveSettings();
-  });
-});
-document.querySelectorAll("#modeSeg button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    settings.mode = btn.dataset.mode; saveSettings(); renderSetup();
-  });
-});
-$("soundSw").addEventListener("click", () => {
-  settings.sound = !settings.sound; saveSettings(); renderSetup();
-  if(settings.sound) beep(880, .08);
-});
-
-/* ---------- 抽選 ---------- */
-function buildPool(people, mode, cap){
-  const winners = (mode === "cap") ? Math.min(people, cap) : people;
-  const pool = [];
-  for(let i = 1; i <= winners; i++) pool.push(i);
-  for(let i = winners; i < people; i++) pool.push("hazure");
-  // Fisher-Yates
-  for(let i = pool.length - 1; i > 0; i--){
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool;
-}
-function startDraw(resume){
-  if(resume){
-    state = loadState();
-    if(!state) return;
-  }else{
-    const people = Math.max(1, parseInt($("people").value,10)||1);
-    const cap = Math.max(1, parseInt($("cap").value,10)||1);
-    settings.people = people; settings.cap = cap; saveSettings();
-    state = { people, mode: settings.mode, cap,
-              pool: buildPool(people, settings.mode, cap), drawn: [] };
-    saveState();
-  }
-  requestWakeLock();
-  show("draw");
-  renderDraw();
-}
-function renderDraw(){
-  const done = state.drawn.length;
-  $("remain").textContent = done < state.people
-    ? `${done + 1}人目 ／ 全${state.people}人` : "";
-  $("tapArea").style.display = "flex";
-  $("result").style.display = "none";
-}
-$("startBtn").addEventListener("click", () => {
-  const saved = loadState();
-  if(saved && saved.drawn.length > 0 && saved.drawn.length < saved.people){
-    if(!confirm("前回の抽選が途中です。新しく始めると前回の結果は消えます。よろしいですか？")) return;
-  }
-  startDraw(false);
-});
-$("resumeBtn").addEventListener("click", () => startDraw(true));
-
-let audioCtx = null;
-function beep(freq, dur){
-  if(!settings.sound) return;
-  try{
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.frequency.value = freq; o.type = "sine";
-    g.gain.setValueAtTime(.18, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + dur);
-    o.connect(g).connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + dur);
-  }catch(e){}
-}
-
-$("tapArea").addEventListener("click", () => {
-  if(drawing || !state || state.drawn.length >= state.people) return;
-  drawing = true;
-  const result = state.pool[state.drawn.length];
-  const main = $("resultMain");
-  $("tapArea").style.display = "none";
-  $("result").style.display = "flex";
-  $("nextBtn").style.visibility = "hidden";
-  $("resultLabel").textContent = "抽選中…";
-  // 数字がパラパラ変わる演出（はずれも数字で隠す）
-  const flick = setInterval(() => {
-    main.innerHTML = `<div class="num flick">${1 + Math.floor(Math.random() * state.people)}</div>`;
-  }, 70);
-  beep(660, .1);
-  setTimeout(() => {
-    clearInterval(flick);
-    state.drawn.push({ person: state.drawn.length + 1, result });
-    saveState();
-    if(result === "hazure"){
-      $("resultLabel").textContent = "結果は";
-      main.innerHTML = `<div class="hazure pop">はずれ</div>`;
-      beep(330, .25);
-    }else{
-      $("resultLabel").textContent = "あなたの順番は";
-      main.innerHTML = `<div class="num pop${result === 1 ? " gold" : ""}">${result}<span class="unit2">番</span></div>`;
-      beep(result === 1 ? 1320 : 990, .2);
-      if(result === 1) setTimeout(() => beep(1760, .3), 160);
-    }
-    $("remain").textContent = `${state.drawn.length}人目 ／ 全${state.people}人`;
-    $("nextBtn").textContent = state.drawn.length >= state.people ? "結果を見る" : "次の方へ";
-    $("nextBtn").style.visibility = "visible";
-    drawing = false;
-  }, 650);
-});
-$("nextBtn").addEventListener("click", () => {
-  if(state.drawn.length >= state.people){ renderList(); show("list"); }
-  else renderDraw();
-});
-$("undoBtn").addEventListener("click", () => {
-  if(drawing || !state || state.drawn.length === 0) return;
-  if(!confirm("直前の抽選を取り消しますか？")) return;
-  state.drawn.pop(); saveState(); renderDraw();
-});
-$("quitBtn").addEventListener("click", () => {
-  if(drawing) return;
-  if(state && state.drawn.length > 0 && state.drawn.length < state.people){
-    if(!confirm("抽選の途中です。設定画面に戻りますか？（結果は保存され、続きから再開できます）")) return;
-  }
-  renderSetup(); show("setup");
-});
-
-/* ---------- 結果一覧 ---------- */
-function renderList(){
-  document.querySelectorAll("#listSeg button").forEach(b =>
-    b.classList.toggle("sel", b.dataset.view === listView));
-  let rows;
-  if(listView === "order"){
-    rows = [...state.drawn].sort((a,b) => {
-      const av = a.result === "hazure" ? Infinity : a.result;
-      const bv = b.result === "hazure" ? Infinity : b.result;
-      return av - bv || a.person - b.person;
-    });
-  }else{
-    rows = state.drawn;
-  }
-  $("listBody").innerHTML = rows.map(d => {
-    if(d.result === "hazure"){
-      return `<div class="row hazureRow"><div class="rank">はずれ</div><div class="who">${d.person}人目に引いた方</div></div>`;
-    }
-    return `<div class="row"><div class="rank${d.result === 1 ? " gold" : ""}">${d.result}番</div><div class="who">${d.person}人目に引いた方</div></div>`;
-  }).join("");
-}
-document.querySelectorAll("#listSeg button").forEach(btn => {
-  btn.addEventListener("click", () => { listView = btn.dataset.view; renderList(); });
-});
-$("againBtn").addEventListener("click", () => {
-  state = null; saveState(); renderSetup(); show("setup");
-});
-
-/* ---------- その他 ---------- */
-let wakeLock = null;
-async function requestWakeLock(){
-  try{ if("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }catch(e){}
-}
-document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && state) requestWakeLock();
-});
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").catch(() => {});
-}
-
-loadSettings();
-renderSetup();
-show("setup");
-</script>
-</body>
-</html>
+  #draw{align-items:center;justify-content:center;text-align:center;position:relative;
+    background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,var(--bg) 70%)}
+  .remain{position:absolute;top:calc(22px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+    background:#fff;color:var(--sub);font-size:14px;font-weight:700;padding:8px 18px;border-radius:999px;
+    box-shadow:var(--shadow);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #tapArea{width:min(86vw,500px);aspect-ratio:1;border-radius:50%;cursor:pointer;position:relative;
+    background:#fff;box-shadow:0 2px 6px rgba(20,40,28,.06),0 24px 60px rgba(20,40,28,.12);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  #tapArea::before{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid var(--green-soft)}
+  #tapArea::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(10,122,66,.35);
+    animation:pulse 2.2s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(1);opacity:.7}70%{transform:scale(1.07);opacity:0}100%{opacity:0}}
+  #tapArea .finger{width:74px;height:74px;border-radius:50%;background:var(--green-soft);
+    display:flex;align-items:center;justify-content:center}
+  #tapArea .finger svg{width
