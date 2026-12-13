@@ -1,0 +1,14 @@
+{
+  "name": "ならびくじ",
+  "short_name": "ならびくじ",
+  "description": "並んでいる方の購入順をタッチで抽選する店頭用ツール",
+  "lang": "ja",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a7a42",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
